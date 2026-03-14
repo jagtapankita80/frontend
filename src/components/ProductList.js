@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchProducts, deleteProduct } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 function ProductList() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth(); // getting global user state
 
   useEffect(() => {
     loadData();
@@ -29,6 +31,7 @@ function ProductList() {
         setProducts(products.filter(product => product._id !== id));
       } catch (error) {
         console.error("Failed to delete:", error);
+        alert(error.response?.data?.error || "Error deleting product");
       }
     }
   };
@@ -39,7 +42,7 @@ function ProductList() {
     <div className="glass-card">
       <div className="page-header">
         <h2>Products</h2>
-        <Link to="/add" className="btn btn-primary">+ Add New</Link>
+        {user && <Link to="/add" className="btn btn-primary">+ Add New</Link>}
       </div>
       
       {products.length === 0 ? (
@@ -56,8 +59,14 @@ function ProductList() {
                 </div>
               </div>
               <div className="product-actions">
-                <Link to={`/product/${product._id}`} className="btn btn-secondary">View</Link>
-                <button onClick={() => handleDelete(product._id)} className="btn btn-danger">Delete</button>
+                <Link to={`/product/${product._id}`} className="btn btn-secondary">
+                  {user ? "View / Edit" : "View"}
+                </Link>
+                {user && (
+                  <button onClick={() => handleDelete(product._id)} className="btn btn-danger">
+                    Delete
+                  </button>
+                )}
               </div>
             </div>
           ))}
